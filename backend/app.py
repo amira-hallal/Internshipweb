@@ -142,6 +142,22 @@ def generate_matches(student_id):
     db.session.commit()
     return results
     
+def skill_set(text):
+    return {s.strip().lower() for s in (text or '').split(',') if s.strip()}
+
+
+def internship_summary(i, reason=None):
+    return {
+        'internship_id': i.internship_id,
+        'title': i.title,
+        'company_name': i.company.company_name,
+        'city': i.city,
+        'area': i.area,
+        'work_mode': i.work_mode,
+        'duration_months': i.duration_months,
+        'required_skills': i.required_skills,
+        'reason': reason
+    }
 def overall_status(match):
     company = match.internship.company
     if match.status == 'recommended':
@@ -357,36 +373,43 @@ def browse_internships():
     work_mode = request.args.get('work_mode')
     duration_months = request.args.get('duration_months')
     skills = request.args.get('skills')
+    company_name = request.args.get('company')
+    student_id = request.args.get('student_id')
 
-    query = Internship.query.filter_by(status='open')
+    query = Internship.query.join(CompanyProfile).filter(
+        Internship.status == 'open',
+        CompanyProfile.is_blacklisted.is_(False)
+    )
 
     if city:
-        query = query.filter_by(city=city)
+        query = query.filter(Internship.city == city)
     if area:
-        query = query.filter_by(area=area)
+        query = query.filter(Internship.area == area)
     if work_mode:
-        query = query.filter_by(work_mode=work_mode)
+        query = query.filter(Internship.work_mode == work_mode)
     if duration_months:
-        query = query.filter_by(duration_months=int(duration_months))
+        query = query.filter(Internship.duration_months == int(duration_months))
     if skills:
         query = query.filter(Internship.required_skills.ilike(f'%{skills}%'))
+    if company_name:
+        query = query.filter(CompanyProfile.company_name.ilike(f'%{company_name}%'))
 
-    results = query.all()
+    student = cv = None
+    if student_id:
+        student = StudentProfile.query.get(int(student_id))
+        cv = CV.query.filter_by(student_id=int(student_id)).first()
 
-    internships_list = []
-    for i in results:
-        internships_list.append({
-            'internship_id': i.internship_id,
-            'title': i.title,
-            'city': i.city,
-            'area': i.area,
-            'work_mode': i.work_mode,
-            'duration_months': i.duration_months,
-            'required_skills': i.required_skills,
-            'company_id': i.company_id
-        })
+    results = []
+    for i in query.all():
+        item = internship_summary(i)
+        item['company_id'] = i.company_id
+        item['match_score'] = calculate_match(student, cv, i)[0] if (student and cv) else None
+        results.append(item)
 
-    return jsonify(internships_list), 200
+    if student and cv:
+        results.sort(key=lambda x: x['match_score'], reverse=True)
+
+    return jsonify(results), 200
 
 @app.route('/generate-matches', methods=['POST'])
 def generate_matches_route():
@@ -518,6 +541,61 @@ def company_decision():
     db.session.commit()
     return jsonify({'message': f'Application {decision}ed', 'status': overall_status(match)}), 200
 
+@app.route('/internships/<int:internship_id>/also-applied', methods=['GET'])
+def also_applied(internship_id):
+    internship = Internship.query.get(internship_id)
+    if not internship:
+        return jsonify({'error': 'Internship not found'}), 404
+
+    company_id = internship.company_id
+    student_id = request.args.get('student_id')
+
+    already = set()
+    if student_id:
+        already = {m.internship_id for m in Match.query.filter(
+            Match.student_id == int(student_id), Match.status != 'recommended').all()}
+
+    applicant_ids = [m.student_id for m in Match.query.filter(
+        Match.internship_id == internship_id, Match.status != 'recommended').all()]
+
+    counts = {}
+    if applicant_ids:
+        others = Match.query.join(Internship).filter(
+            Match.student_id.in_(applicant_ids),
+            Match.status != 'recommended',
+            Match.internship_id != internship_id,
+            Internship.company_id != company_id,
+            Internship.status == 'open'
+        ).all()
+        for m in others:
+            if m.internship.company.is_blacklisted or m.internship_id in already:
+                continue
+            counts[m.internship_id] = counts.get(m.internship_id, 0) + 1
+
+    results = []
+    if counts:
+        basis = 'also_applied'
+        for iid, count in sorted(counts.items(), key=lambda x: x[1], reverse=True)[:5]:
+            results.append(internship_summary(
+                Internship.query.get(iid), f'{count} student(s) who applied here also applied'))
+    else:
+        basis = 'similar_skills'
+        base = skill_set(internship.required_skills)
+        scored = []
+        for i in Internship.query.filter(Internship.status == 'open',
+                                         Internship.company_id != company_id).all():
+            if i.company.is_blacklisted or i.internship_id in already:
+                continue
+            other = skill_set(i.required_skills)
+            union = base | other
+            if union and base & other:
+                scored.append((len(base & other) / len(union), i))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        for sim, i in scored[:5]:
+            results.append(internship_summary(i, f'{round(sim * 100)}% of the required skills in common'))
+
+    return jsonify({'basis': basis, 'results': results}), 200
+    
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
