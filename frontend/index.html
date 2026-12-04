@@ -1,57 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Internship Platform - Test</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="Find internships that fit your skills, apply in one place, and follow your application with Internest.">
+
+  <title>Internest — Match. Apply. Track.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
-<h2>Register</h2>
-<input type="email" id="reg-email" placeholder="Email"><br>
-<input type="password" id="reg-password" placeholder="Password"><br>
-<select id="reg-role">
-  <option value="student">Student</option>
-  <option value="company">Company</option>
-</select><br>
-<button onclick="register()">Register</button>
-<p id="reg-result"></p>
+<body class="landing-page">
 
-<hr>
+  <!-- Navigation -->
+  <header class="landing-nav">
 
-<h2>Login</h2>
-<input type="email" id="login-email" placeholder="Email"><br>
-<input type="password" id="login-password" placeholder="Password"><br>
-<button onclick="login()">Login</button>
-<p id="login-result"></p>
+    <a class="landing-logo" href="index.html">
+      <img
+        src="assets/internest-logo.png"
+        alt="Internest"
+      >
+    </a>
 
-<script>
-async function register() {
-  const email = document.getElementById('reg-email').value;
-  const password = document.getElementById('reg-password').value;
-  const role = document.getElementById('reg-role').value;
+  </header>
 
-  const res = await fetch('http://127.0.0.1:5000/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, role })
-  });
-  const data = await res.json();
-  document.getElementById('reg-result').innerText = JSON.stringify(data);
-}
 
-async function login() {
-  const email = document.getElementById('login-email').value;
-  const password = document.getElementById('login-password').value;
+  <main>
 
-  const res = await fetch('http://127.0.0.1:5000/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-  });
-  const data = await res.json();
-  document.getElementById('login-result').innerText = JSON.stringify(data);
-}
-</script>
+    <!-- Hero Section -->
+    <section class="landing-hero">
+
+      <div class="hero-copy">
+
+        <div class="title-line">
+
+          <h1>
+            <span class="title-word">Inter</span>
+            <span class="title-gap" aria-hidden="true"></span>
+            <span class="title-word">
+              nest<span class="title-end">.</span>
+            </span>
+          </h1>
+
+          <div class="hero-art" aria-label="Internest student pass illustration">
+
+            <div class="badge-string"></div>
+
+            <article class="internest-pass">
+
+              <div class="pass-top">
+                <span>
+                  INTER<span class="pass-accent">NEST</span>
+                </span>
+
+                <span class="pass-number">01 / 03</span>
+              </div>
+
+              <div class="pass-avatar" aria-hidden="true">IN</div>
+
+              <p class="pass-label">YOUR NEXT STEP</p>
+
+              <h2>
+                Find your<br>internship
+              </h2>
+
+              <div class="pass-steps">
+                <span class="step-done">01 Match</span>
+                <span>02 Apply</span>
+                <span>03 Track</span>
+              </div>
+
+              <div class="pass-barcode" aria-hidden="true"></div>
+
+            </article>
+
+          </div>
+
+        </div>
+
+        <p>Your internship journey, all in one place.</p>
+
+      </div>
+
+
+      <!-- Get Started Button -->
+      <a class="landing-button hero-get-started" href="login.html#register">
+        Get started <span aria-hidden="true">↗</span>
+      </a>
+
+    </section>
+
+
+    <!-- How It Works -->
+    <section
+      class="three-steps"
+      id="how-it-works"
+      aria-label="How Internest works"
+    >
+
+      <div>
+        <span class="step-index">01</span>
+        <strong>Match</strong>
+        <p>See internships that fit your skills.</p>
+      </div>
+
+      <div>
+        <span class="step-index">02</span>
+        <strong>Apply</strong>
+        <p>Send your application in one place.</p>
+      </div>
+
+      <div>
+        <span class="step-index">03</span>
+        <strong>Track</strong>
+        <p>Follow your application status.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+
+    <a class="landing-logo" href="index.html">
+      <img
+        src="assets/internest-logo.png"
+        alt="Internest"
+      >
+    </a>
+
+    <p>Match. Apply. Track.</p>
+
+    <a href="login.html">Log in</a>
+
+  </footer>
 
 </body>
 </html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Internship Platform - Test</title>
+</head>
+<body>
+
+<h2>Register</h2>
+<input type="email" id="reg-email" placeholder="Email"><br>
+<input type="password" id="reg-password" placeholder="Password"><br>
+<select id="reg-role">
+  <option value="student">Student</option>
+  <option value="company">Company</option>
+</select><br>
+<button onclick="register()">Register</button>
+<p id="reg-result"></p>
+
+<hr>
+
+<h2>Login</h2>
+<input type="email" id="login-email" placeholder="Email"><br>
+<input type="password" id="login-password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+<p id="login-result"></p>
+
+<hr>
+<h2>Session Test</h2>
+<button onclick="whoAmI()">Who am I?</button>
+<button onclick="logout()">Logout</button>
+<p id="session-result"></p>
+
+<hr>
+
+<h2>Create Student Profile</h2>
+<input type="number" id="profile-student-id" placeholder="Student ID (user_id from login)"><br>
+<input type="text" id="profile-fullname" placeholder="Full Name"><br>
+
+<select id="profile-city" onchange="updateAreas()">
+  <option value="">Select City</option>
+  <option value="Beirut">Beirut</option>
+  <option value="Mount Lebanon">Mount Lebanon</option>
+  <option value="North Lebanon">North Lebanon</option>
+  <option value="South Lebanon">South Lebanon</option>
+  <option value="Bekaa">Bekaa</option>
+  <option value="Akkar">Akkar</option>
+  <option value="Baalbek-Hermel">Baalbek-Hermel</option>
+</select><br>
+
+<select id="profile-area">
+  <option value="">Select Area (optional)</option>
+</select><br>
+
+<input type="text" id="profile-major" placeholder="Major"><br>
+<button onclick="createStudentProfile()">Create Profile</button>
+<p id="profile-result"></p>
+
+<hr>
+<h2>Create Company Profile</h2>
+<input type="number" id="company-id" placeholder="Company ID (user_id from login)"><br>
+<input type="text" id="company-name" placeholder="Company Name"><br>
+
+<select id="company-city" onchange="updateCompanyAreas()">
+  <option value="">Select City</option>
+  <option value="Beirut">Beirut</option>
+  <option value="Mount Lebanon">Mount Lebanon</option>
+  <option value="North Lebanon">North Lebanon</option>
+  <option value="South Lebanon">South Lebanon</option>
+  <option value="Bekaa">Bekaa</option>
+  <option value="Akkar">Akkar</option>
+  <option value="Baalbek-Hermel">Baalbek-Hermel</option>
+</select><br>
+
+<select id="company-area">
+  <option value="">Select Area (optional)</option>
+</select><br>
+
+<button onclick="createCompanyProfile()">Create Company Profile</button>
+<p id="company-result"></p>
+
+<hr>
+<h2>Create Internship Posting</h2>
+<input type="number" id="internship-company-id" placeholder="Company ID (user_id)"><br>
+<input type="text" id="internship-title" placeholder="Title"><br>
+
+<select id="internship-city" onchange="updateInternshipAreas()">
+  <option value="">Select City</option>
+  <option value="Beirut">Beirut</option>
+  <option value="Mount Lebanon">Mount Lebanon</option>
+  <option value="North Lebanon">North Lebanon</option>
+  <option value="South Lebanon">South Lebanon</option>
+  <option value="Bekaa">Bekaa</option>
+  <option value="Akkar">Akkar</option>
+  <option value="Baalbek-Hermel">Baalbek-Hermel</option>
+</select><br>
+
+<select id="internship-area">
+  <option value="">Select Area (optional)</option>
+</select><br>
+
+<label for="internship-duration">Duration (months):</label>
+<input type="number" id="internship-duration" min="1" max="12" value="3"><br>
+
+<select id="internship-workmode">
+  <option value="">Select Work Mode</option>
+  <option value="Remote">Remote</option>
+  <option value="On-site">On-site</option>
+  <option value="Hybrid">Hybrid</option>
+</select><br>
+<input type="text" id="internship-skills" placeholder="Required Skills"><br>
+<button onclick="createInternship()">Post Internship</button>
+<p id="internship-result"></p>
+<hr>
+<h2>Browse Internships</h2>
+
+<select id="search-city" onchange="updateSearchAreas()">
+  <option value="">Any City</option>
+  <option value="Beirut">Beirut</option>
+  <option value="Mount Lebanon">Mount Lebanon</option>
+  <option value="North Lebanon">North Lebanon</option>
+  <option value="South Lebanon">South Lebanon</option>
+  <option value="Bekaa">Bekaa</option>
+  <option value="Akkar">Akkar</option>
+  <option value="Baalbek-Hermel">Baalbek-Hermel</option>
+</select><br>
+
+<select id="search-area">
+  <option value="">Any Area</option>
+</select><br>
+
+<select id="search-workmode">
+  <option value="">Any Work Mode</option>
+  <option value="Remote">Remote</option>
+  <option value="On-site">On-site</option>
+  <option value="Hybrid">Hybrid</option>
+</select><br>
+
+<input type="number" id="search-duration" placeholder="Duration (months, optional)"><br>
+<input type="text" id="search-skills" placeholder="Skills (optional)"><br>
+<input type="text" id="search-company" placeholder="Company name (optional)"><br>
+<input type="number" id="search-student-id" placeholder="Your Student ID (to rank by your match)"><br>
+
+
+<button onclick="searchInternships()">Search</button>
+<div id="search-results"></div>
+
+<hr>
+<h2>Upload CV</h2>
+<input type="number" id="cv-student-id" placeholder="Student ID (user_id)"><br>
+<input type="file" id="cv-file" accept=".pdf,.docx"><br>
+<button onclick="uploadCV()">Upload CV</button>
+<p id="cv-result"></p>
+
+<hr>
+<h2>My Matches</h2>
+<input type="number" id="matches-student-id" placeholder="Student ID (user_id)"><br>
+<button onclick="showMatches()">Refresh and Show Matches</button>
+<div id="matches-results"></div>
+
+<hr>
+<h2>Company: Applicants</h2>
+<input type="number" id="applicants-company-id" placeholder="Company ID (user_id)"><br>
+<button onclick="loadApplicants()">Load Applicants</button>
+<div id="applicants-results"></div>
+
+<script>
+
+const _originalFetch = window.fetch;
+window.fetch = (url, opts = {}) => {
+  const token = localStorage.getItem('token');
+  if (token) opts.headers = { ...(opts.headers || {}), 'Authorization': 'Bearer ' + token };
+  return _originalFetch(url, opts);
+};
+
+async function register() {
+  const email = document.getElementById('reg-email').value;
+  const password = document.getElementById('reg-password').value;
+  const role = document.getElementById('reg-role').value;
+
+  const res = await fetch('http://127.0.0.1:5000/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, role })
+  });
+  const data = await res.json();
+  document.getElementById('reg-result').innerText = JSON.stringify(data);
+}
+
+async function login() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+
+  const res = await fetch('http://127.0.0.1:5000/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json();
+  if (data.token) localStorage.setItem('token', data.token);
+  document.getElementById('login-result').innerText = JSON.stringify(data);
+}
+async function whoAmI() {
+  const token = localStorage.getItem('token');
+  const res = await fetch('http://127.0.0.1:5000/me', {
+    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+  });
+  const data = await res.json();
+  document.getElementById('session-result').innerText = JSON.stringify(data);
+}
+
+function logout() {
+  localStorage.removeItem('token');
+  document.getElementById('session-result').innerText = 'Logged out.';
+}
+
+const areasByCity = {
+  "Beirut": ["Hamra", "Achrafieh", "Gemmayzeh", "Mar Mikhael", "Downtown Beirut", "Verdun", "Raouche", "Manara", "Koraytem", "Ain El Mreisseh", "Badaro", "Sodeco", "Sanayeh", "Msaytbeh", "Mar Elias", "Mazraa", "Tariq El Jdideh"],
+  "Mount Lebanon": ["Jounieh", "Byblos", "Baabda", "Aley", "Beit Mery"],
+  "North Lebanon": ["Tripoli", "Zgharta", "Koura", "Batroun"],
+  "South Lebanon": ["Sidon", "Tyre", "Jezzine", "Nabatieh", "Marjayoun", "Bint Jbeil", "Hasbaya"],
+  "Bekaa": ["Zahle", "Chtaura", "Rayak"],
+  "Akkar": ["Halba", "Qoubaiyat"],
+  "Baalbek-Hermel": ["Baalbek", "Hermel"]
+};
+
+function updateAreas() {
+  const city = document.getElementById('profile-city').value;
+  const areaSelect = document.getElementById('profile-area');
+  areaSelect.innerHTML = '<option value="">Select Area (optional)</option>';
+
+  if (areasByCity[city]) {
+    areasByCity[city].forEach(area => {
+      const option = document.createElement('option');
+      option.value = area;
+      option.text = area;
+      areaSelect.appendChild(option);
+    });
+  }
+}
+async function createStudentProfile() {
+  const student_id = document.getElementById('profile-student-id').value;
+  const fullName = document.getElementById('profile-fullname').value;
+  const city = document.getElementById('profile-city').value;
+  const area = document.getElementById('profile-area').value;
+  const major = document.getElementById('profile-major').value;
+
+  const res = await fetch('http://127.0.0.1:5000/student-profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ student_id, fullName, city, area, major })
+  });
+  const data = await res.json();
+  document.getElementById('profile-result').innerText = JSON.stringify(data);
+}
+function updateCompanyAreas() {
+  const city = document.getElementById('company-city').value;
+  const areaSelect = document.getElementById('company-area');
+  areaSelect.innerHTML = '<option value="">Select Area (optional)</option>';
+
+  if (areasByCity[city]) {
+    areasByCity[city].forEach(area => {
+      const option = document.createElement('option');
+      option.value = area;
+      option.text = area;
+      areaSelect.appendChild(option);
+    });
+  }
+}
+async function createCompanyProfile() {
+  const company_id = document.getElementById('company-id').value;
+  const company_name = document.getElementById('company-name').value;
+  const city = document.getElementById('company-city').value;
+  const area = document.getElementById('company-area').value;
+
+  const res = await fetch('http://127.0.0.1:5000/company-profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ company_id, company_name, city, area })
+  });
+  const data = await res.json();
+  document.getElementById('company-result').innerText = JSON.stringify(data);
+}
+function updateInternshipAreas() {
+  const city = document.getElementById('internship-city').value;
+  const areaSelect = document.getElementById('internship-area');
+  areaSelect.innerHTML = '<option value="">Select Area (optional)</option>';
+
+  if (areasByCity[city]) {
+    areasByCity[city].forEach(area => {
+      const option = document.createElement('option');
+      option.value = area;
+      option.text = area;
+      areaSelect.appendChild(option);
+    });
+  }
+}
+async function createInternship() {
+  const company_id = document.getElementById('internship-company-id').value;
+  const title = document.getElementById('internship-title').value;
+  const city = document.getElementById('internship-city').value;
+  const area = document.getElementById('internship-area').value;
+  const duration_months = document.getElementById('internship-duration').value;
+  const work_mode = document.getElementById('internship-workmode').value;
+  const required_skills = document.getElementById('internship-skills').value;
+
+  const res = await fetch('http://127.0.0.1:5000/internship', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ company_id, title, city, area, duration_months, work_mode, required_skills })
+  });
+  const data = await res.json();
+  document.getElementById('internship-result').innerText = JSON.stringify(data);
+}
+function updateSearchAreas() {
+  const city = document.getElementById('search-city').value;
+  const areaSelect = document.getElementById('search-area');
+  areaSelect.innerHTML = '<option value="">Any Area</option>';
+
+  if (areasByCity[city]) {
+    areasByCity[city].forEach(area => {
+      const option = document.createElement('option');
+      option.value = area;
+      option.text = area;
+      areaSelect.appendChild(option);
+    });
+  }
+}
+
+async function searchInternships() {
+  const city = document.getElementById('search-city').value;
+  const area = document.getElementById('search-area').value;
+  const work_mode = document.getElementById('search-workmode').value;
+  const duration_months = document.getElementById('search-duration').value;
+  const skills = document.getElementById('search-skills').value;
+  const company = document.getElementById('search-company').value;
+  const student_id = document.getElementById('search-student-id').value;
+
+  const params = new URLSearchParams();
+  if (city) params.append('city', city);
+  if (area) params.append('area', area);
+  if (work_mode) params.append('work_mode', work_mode);
+  if (duration_months) params.append('duration_months', duration_months);
+  if (skills) params.append('skills', skills);
+  if (company) params.append('company', company);
+  if (student_id) params.append('student_id', student_id);
+
+  const res = await fetch('http://127.0.0.1:5000/internships?' + params.toString());
+  const data = await res.json();
+
+  const resultsDiv = document.getElementById('search-results');
+  if (data.length === 0) {
+    resultsDiv.innerHTML = '<p>No internships found.</p>';
+    return;
+  }
+
+  resultsDiv.innerHTML = data.map(i => `
+    <div style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+      <strong>${i.title}</strong> at ${i.company_name}<br>
+      ${i.city}${i.area ? ' - ' + i.area : ''} | ${i.work_mode || 'N/A'} | ${i.duration_months} months<br>
+      Skills: ${i.required_skills}<br>
+      ${i.match_score !== null ? 'Your match score: ' + i.match_score + '%<br>' : ''}
+      <button onclick="viewInternship(${i.internship_id})">View</button>
+      <div id="similar-${i.internship_id}"></div>
+    </div>
+  `).join('');
+}
+
+async function viewInternship(internship_id) {
+  const student_id = document.getElementById('search-student-id').value;
+  let url = 'http://127.0.0.1:5000/internships/' + internship_id + '/also-applied';
+  if (student_id) url += '?student_id=' + student_id;
+
+  const res = await fetch(url);
+  const data = await res.json();
+
+  const box = document.getElementById('similar-' + internship_id);
+  if (data.results.length === 0) {
+    box.innerHTML = '<p><em>No similar opportunities found.</em></p>';
+    return;
+  }
+  const heading = data.basis === 'also_applied'
+    ? 'Students who applied here also applied to:'
+    : 'Similar opportunities at other companies:';
+  box.innerHTML = '<p><strong>' + heading + '</strong></p>' + data.results.map(r => `
+    <div style="border-left:3px solid #888; padding-left:8px; margin:6px 0;">
+      <strong>${r.title}</strong> at ${r.company_name}<br>
+      ${r.city}${r.area ? ' - ' + r.area : ''} | ${r.work_mode || 'N/A'}<br>
+      <small>${r.reason}</small>
+    </div>
+  `).join('');
+}
+
+async function uploadCV() {
+  const student_id = document.getElementById('cv-student-id').value;
+  const fileInput = document.getElementById('cv-file');
+  const file = fileInput.files[0];
+
+  if (!file) {
+    document.getElementById('cv-result').innerText = 'Please select a file.';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('student_id', student_id);
+  formData.append('cv_file', file);
+
+  const res = await fetch('http://127.0.0.1:5000/upload-cv', {
+    method: 'POST',
+    body: formData
+  });
+  const data = await res.json();
+  document.getElementById('cv-result').innerText = JSON.stringify(data);
+}
+
+const statusLabels = {
+  recommended: 'Recommended (not applied yet)',
+  applied: 'Applied, waiting for the company',
+  applied_waiting_university: 'Applied, waiting for the company and the university',
+  accepted_waiting_university: 'Accepted by the company, waiting for university approval',
+  internship_confirmed: 'Internship confirmed',
+  rejected_by_company: 'Rejected by the company',
+  rejected_by_university: 'Company not approved by the university'
+};
+
+async function showMatches() {
+  await fetch('http://127.0.0.1:5000/generate-matches', { method: 'POST' });
+
+  const res = await fetch('http://127.0.0.1:5000/my-matches');
+  const data = await res.json();
+
+  const div = document.getElementById('matches-results');
+  if (!Array.isArray(data)) {
+    div.innerHTML = '<p>' + (data.error || 'Something went wrong') + '</p>';
+    return;
+  }
+  if (data.length === 0) {
+    div.innerHTML = '<p>No matches found.</p>';
+    return;
+  }
+  div.innerHTML = data.map(m => `
+    <div style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+      <strong>${m.title}</strong> at ${m.company_name}<br>
+      Match score: ${m.match_score}%<br>
+      Status: ${statusLabels[m.status] || m.status}<br>
+      ${m.status === 'recommended' ? `<button onclick="applyToInternship(${m.internship_id})">Apply</button>` : ''}
+    </div>
+  `).join('');
+}
+
+async function applyToInternship(internship_id) {
+  const student_id = document.getElementById('matches-student-id').value;
+  const res = await fetch('http://127.0.0.1:5000/apply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ student_id, internship_id })
+  });
+  const data = await res.json();
+  alert(data.message || data.error);
+  showMatches();
+}
+
+async function loadApplicants() {
+  const res = await fetch('http://127.0.0.1:5000/my-applicants');
+  const data = await res.json();
+
+  const div = document.getElementById('applicants-results');
+  if (!Array.isArray(data)) {
+    div.innerHTML = '<p>' + (data.error || 'Something went wrong') + '</p>';
+    return;
+  }
+  if (data.length === 0) {
+    div.innerHTML = '<p>No applicants yet.</p>';
+    return;
+  }
+  div.innerHTML = data.map(a => `
+    <div style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+      <strong>${a.student_name}</strong> (${a.major}), ${a.city}${a.area ? ' - ' + a.area : ''}<br>
+      Applied to: ${a.internship_title}<br>
+      Skills: ${a.skills}<br>
+      Match score: ${a.match_score}%<br>
+      Status: ${statusLabels[a.status] || a.status}<br>
+      ${a.decision_pending ? `
+        <button onclick="decideApplicant(${a.match_id}, 'accept')">Accept</button>
+        <button onclick="decideApplicant(${a.match_id}, 'reject')">Reject</button>` : ''}
+    </div>
+  `).join('');
+}
+
+async function decideApplicant(match_id, decision) {
+  const res = await fetch('http://127.0.0.1:5000/company-decision', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ match_id, decision })
+  });
+  const data = await res.json();
+  alert(data.message || data.error);
+  loadApplicants();
+}
+
+</script>
+
+</body>
+</html>

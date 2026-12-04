@@ -1,0 +1,12 @@
+venv/
+**/venv/
+__pycache__/
+*.pyc
+.env
+**/.env
+backend/instance/
+backend/uploads/
+*.db
+Amira_Hallal_CV.docx
+backend/app_backup.py
+tmp/

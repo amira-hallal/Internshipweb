@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile - Internest</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper: #f5f3ee;
+      --white: #fffefa;
+      --ink: #171817;
+      --muted: #656d6c;
+      --teal: #315f68;
+      --teal-dark: #244b53;
+      --mint: #dce9e5;
+      --border: #e5e3dc;
+      --red: #b64c4c;
+      --green: #387b61;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Figtree", sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      min-height: 76px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7%;
+    }
+
+    .logo {
+      width: 155px;
+      height: 55px;
+      object-fit: contain;
+    }
+
+    .back-link {
+      color: var(--teal);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .page {
+      width: min(900px, 92%);
+      margin: 48px auto 70px;
+    }
+
+    .page-heading {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 9px;
+    }
+
+    h1, h2 {
+      font-family: "Bricolage Grotesque", sans-serif;
+    }
+
+    .page-heading h1 {
+      font-size: clamp(30px, 5vw, 40px);
+      margin: 0 0 10px;
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .profile-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .card-heading {
+      margin-bottom: 25px;
+    }
+
+    .card-heading h2 {
+      font-size: 23px;
+      margin: 0 0 7px;
+    }
+
+    .card-heading p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .field span {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 47px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 13px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(49, 95, 104, 0.10);
+    }
+
+    .field-missing {
+      border-color: var(--red) !important;
+      animation: shake 0.25s;
+    }
+
+    @keyframes shake {
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    .btn {
+      min-height: 46px;
+      border: 0;
+      border-radius: 9px;
+      padding: 0 22px;
+      background: var(--teal);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      font-size: 13px;
+      margin-top: 14px;
+      color: var(--red);
+      line-height: 1.5;
+    }
+
+    .message.success {
+      color: var(--green);
+    }
+
+    .cv-status {
+      background: #f3f7f5;
+      border: 1px solid var(--border);
+      padding: 15px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .skills {
+      color: var(--teal);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-top: 15px;
+    }
+
+    .password-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .password-details {
+      width: 100%;
+    }
+
+    .password-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 25px 32px;
+      cursor: pointer;
+      list-style: none;
+      transition: background 0.2s;
+    }
+
+    .password-summary:hover {
+      background: #f8f8f4;
+    }
+
+    .password-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .password-summary h2 {
+      font-size: 21px;
+      margin: 0 0 7px;
+    }
+
+    .password-summary p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .password-arrow {
+      color: var(--teal);
+      font-size: 25px;
+      line-height: 1;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .password-details[open] .password-arrow {
+      transform: rotate(180deg);
+    }
+
+    .password-content {
+      padding: 0 32px 30px;
+      border-top: 1px solid var(--border);
+    }
+
+    .password-content form {
+      padding-top: 25px;
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 0 5%;
+      }
+
+      .page {
+        margin-top: 30px;
+      }
+
+      .profile-card {
+        padding: 22px 18px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .logo {
+        width: 125px;
+      }
+
+      .password-card {
+        padding: 0;
+      }
+
+      .password-summary {
+        padding: 22px 18px;
+      }
+
+      .password-content {
+        padding: 0 18px 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <a href="student.html">
+      <img
+        src="assets/internest-logo.png"
+        alt="Internest"
+        class="logo"
+      >
+    </a>
+
+    <a href="student.html" class="back-link">
+      ← Back to dashboard
+    </a>
+  </header>
+
+  <main class="page">
+
+    <div class="page-heading">
+      <p class="eyebrow">YOUR ACCOUNT</p>
+      <h1>Edit your profile</h1>
+      <p>
+        Manage your personal information, update your password,
+        and keep your CV up to date.
+      </p>
+    </div>
+    <section class="profile-card">
+
+      <div class="card-heading">
+        <h2>Profile details</h2>
+        <p>
+          Keep your information accurate so companies can
+          understand your background.
+        </p>
+      </div>
+
+      <form id="profile-form">
+
+        <div class="form-grid">
+
+          <label class="field">
+            <span>Full name</span>
+            <input
+              type="text"
+              id="student-name"
+              required
+              placeholder="Enter your full name"
+            >
+          </label>
+
+          <label class="field">
+            <span>Major</span>
+            <input
+              type="text"
+              id="student-major"
+              required
+              placeholder="Enter your major"
+            >
+          </label>
+
+          <label class="field">
+            <span>City</span>
+            <select id="student-city" required>
+              <option value="">Select your city</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Area</span>
+            <select id="student-area" required>
+              <option value="">Select your area</option>
+            </select>
+          </label>
+
+        </div>
+
+        <button class="btn" type="submit">
+          Save profile
+        </button>
+
+        <p
+          id="profile-message"
+          class="message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+    </section>
+    <section class="profile-card" id="cv">
+
+      <div class="card-heading">
+        <h2>My CV</h2>
+        <p>
+          Upload your CV so Internest can identify your skills
+          and recommend relevant internships.
+        </p>
+      </div>
+
+      <div
+        id="cv-status"
+        class="cv-status"
+        role="status"
+        aria-live="polite"
+      >
+        Your CV status will appear here.
+      </div>
+
+      <form id="cv-form">
+
+        <label class="field">
+          <span>Choose your CV</span>
+          <input
+            type="file"
+            id="cv-file"
+            accept=".pdf,.doc,.docx"
+            required
+          >
+        </label>
+
+        <button class="btn" type="submit">
+          Upload CV
+        </button>
+
+        <p
+          id="cv-message"
+          class="message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <p
+        id="student-skills"
+        class="skills"
+      ></p>
+
+    </section>
+    <section class="profile-card password-card">
+
+      <details class="password-details">
+
+        <summary class="password-summary">
+          <div>
+            <h2>Change password</h2>
+            <p>
+              Update your password to keep your Internest account secure.
+            </p>
+          </div>
+
+          <span class="password-arrow" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="password-content">
+
+          <form id="student-password-form">
+
+            <label class="field">
+              <span>Current password</span>
+              <input
+                type="password"
+                id="student-current-password"
+                autocomplete="current-password"
+                required
+                placeholder="Enter your current password"
+              >
+            </label>
+
+            <label class="field">
+              <span>New password</span>
+              <input
+                type="password"
+                id="student-new-password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="At least 8 characters"
+              >
+            </label>
+
+            <label class="field">
+              <span>Confirm new password</span>
+              <input
+                type="password"
+                id="student-confirm-password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="Enter your new password again"
+              >
+            </label>
+
+            <button class="btn" type="submit">
+              Change password
+            </button>
+
+            <p
+              id="student-password-message"
+              class="message"
+              role="status"
+              aria-live="polite"
+            ></p>
+
+          </form>
+
+        </div>
+
+      </details>
+
+    </section>
+
+  </main>
+
+  <script src="api.js"></script>
+  <script src="places.js"></script>
+  <script src="student-profile.js"></script>
+
+</body>
+</html>

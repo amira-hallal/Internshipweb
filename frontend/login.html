@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in - Internest</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="auth">
+
+  <aside class="auth-brand">
+    <a class="auth-home-link" href="index.html">
+      <img src="assets/internest-logo.png" alt="Internest" class="auth-logo">
+    </a>
+
+    <div>
+      <h1>Find the internship that fits your skills.</h1>
+      <p>Upload your CV, get ranked matches, and apply to companies the university has vetted.</p>
+    </div>
+
+    <ul class="auth-points">
+      <li>Matches ranked by how well your skills fit</li>
+      <li>Companies checked by the university</li>
+      <li>One place to track every application</li>
+    </ul>
+  </aside>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+
+      <div class="auth-welcome">
+        <h1>Welcome to Internest</h1>
+        <p>Sign in to find, apply for, and follow internship opportunities.</p>
+      </div>
+
+      <div id="auth-forms">
+
+        <div class="tabs" id="auth-tabs" role="tablist">
+          <button class="tab" id="tab-login" type="button" role="tab" aria-selected="true">
+            Log in
+          </button>
+
+          <button class="tab" id="tab-register" type="button" role="tab" aria-selected="false">
+            Create account
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form">
+
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="login-email" autocomplete="email" required>
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+
+            <div class="password-wrapper">
+              <input type="password" id="login-password"
+                     autocomplete="current-password" required>
+
+              <button type="button" class="toggle-password"
+                      data-target="login-password">
+                Show
+              </button>
+            </div>
+          </label>
+
+          <div style="text-align: right; margin: -8px 0 18px;">
+            <button type="button" id="forgot-link"
+                    style="background: none; border: none; padding: 0; color: var(--teal); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">
+              Forgot password?
+            </button>
+          </div>
+
+          <button class="btn" type="submit">Log in</button>
+
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" hidden>
+
+          <fieldset class="role-choice">
+            <legend>I am a</legend>
+
+            <label class="role">
+              <input type="radio" name="role" value="student" checked>
+              <span>
+                <strong>Student</strong>
+                <small>Find and apply to internships</small>
+              </span>
+            </label>
+
+            <label class="role">
+              <input type="radio" name="role" value="company">
+              <span>
+                <strong>Company</strong>
+                <small>Post internships and review applicants</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="reg-email" autocomplete="email" required>
+          </label>
+
+          <label class="field">
+            <span>Password (at least 6 characters)</span>
+
+            <div class="password-wrapper">
+              <input type="password" id="reg-password"
+                     autocomplete="new-password"
+                     minlength="6" required>
+
+              <button type="button" class="toggle-password"
+                      data-target="reg-password">
+                Show
+              </button>
+            </div>
+          </label>
+
+          <button class="btn" type="submit">Create account</button>
+
+        </form>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <form id="forgot-form" hidden>
+
+          <div style="margin-bottom: 22px;">
+            <h2 style="margin-bottom: 8px;">Forgot your password?</h2>
+            <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+              Enter the email address linked to your Internest account.
+              We'll send you a link to reset your password.
+            </p>
+          </div>
+
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="forgot-email"
+                   autocomplete="email" required>
+          </label>
+
+          <button class="btn" id="forgot-submit" type="submit">
+            Send reset link
+          </button>
+
+          <button type="button" id="back-to-login"
+                  style="width: 100%; margin-top: 16px; background: none; border: none; color: var(--teal); font: inherit; font-weight: 600; cursor: pointer;">
+            Back to login
+          </button>
+
+        </form>
+
+      </div>
+
+      <!-- SUCCESS MESSAGE -->
+      <div id="done" hidden>
+        <h2>You're logged in</h2>
+        <p>Signed in as a <strong id="done-role"></strong>. Your dashboard is ready.</p>
+        <button class="btn btn-quiet" id="logout-btn" type="button">Log out</button>
+      </div>
+
+      <div id="message" class="alert" role="status" aria-live="polite" hidden></div>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="api.js"></script>
+
+<script>
+
+const $ = (id) => document.getElementById(id);
+
+
+// SHOW MESSAGES
+function showMessage(text, kind) {
+  const box = $('message');
+  box.hidden = !text;
+  box.className = 'alert alert-' + (kind || 'error');
+  box.textContent = text || '';
+}
+
+
+// SWITCH BETWEEN LOGIN, REGISTER AND FORGOT PASSWORD
+function showTab(name) {
+
+  const isLogin = name === 'login';
+  const isRegister = name === 'register';
+  const isForgot = name === 'forgot';
+
+  $('login-form').hidden = !isLogin;
+  $('register-form').hidden = !isRegister;
+  $('forgot-form').hidden = !isForgot;
+
+  $('auth-tabs').hidden = isForgot;
+
+  $('tab-login').setAttribute(
+    'aria-selected',
+    String(isLogin)
+  );
+
+  $('tab-register').setAttribute(
+    'aria-selected',
+    String(isRegister)
+  );
+
+  showMessage('');
+
+}
+
+
+// SHOW OR HIDE PASSWORD
+document.querySelectorAll('.toggle-password').forEach(button => {
+
+  button.addEventListener('click', () => {
+
+    const input = $(button.dataset.target);
+
+    if (input.type === 'password') {
+      input.type = 'text';
+      button.textContent = 'Hide';
+    } else {
+      input.type = 'password';
+      button.textContent = 'Show';
+    }
+
+  });
+
+});
+
+
+// LOGIN FUNCTION
+async function logIn(email, password) {
+
+  const { ok, data } = await api('/login', {
+    method: 'POST',
+    body: { email, password }
+  });
+
+  if (!ok) {
+    showMessage(data.error || 'Login failed.');
+    return;
+  }
+
+  setToken(data.token);
+
+  if (data.role === "student") {
+    location.href = "student.html";
+    return;
+  }
+
+  if (data.role === "company") {
+    location.href = "company.html";
+    return;
+  }
+
+  showMessage('');
+  $('auth-forms').hidden = true;
+  $('done').hidden = false;
+  $('done-role').textContent = data.role;
+
+}
+
+
+// TAB BUTTONS
+$('tab-login').addEventListener('click', () => showTab('login'));
+
+$('tab-register').addEventListener('click', () => showTab('register'));
+
+
+// FORGOT PASSWORD LINK
+$('forgot-link').addEventListener('click', () => {
+
+  $('forgot-email').value = $('login-email').value;
+
+  showTab('forgot');
+
+});
+
+
+// BACK TO LOGIN
+$('back-to-login').addEventListener('click', () => {
+
+  showTab('login');
+
+});
+
+
+// FORGOT PASSWORD FORM SUBMISSION
+$('forgot-form').addEventListener('submit', async (e) => {
+
+  e.preventDefault();
+
+  const btn = $('forgot-submit');
+  const email = $('forgot-email').value.trim();
+
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  showMessage('');
+
+  try {
+
+    const { ok, data } = await api('/forgot-password', {
+      method: 'POST',
+      body: { email }
+    });
+
+    if (ok) {
+
+      showMessage(
+        data.message || 'If an account exists with this email, a reset link will be sent.',
+        'success'
+      );
+
+    } else {
+
+      showMessage(data.error || 'Could not process your request.');
+
+    }
+
+  } catch (error) {
+
+    showMessage('Something went wrong. Please try again.');
+
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Send reset link';
+
+});
+
+
+// LOGIN FORM SUBMISSION
+$('login-form').addEventListener('submit', async (e) => {
+
+  e.preventDefault();
+
+  const btn = e.submitter;
+  btn.disabled = true;
+
+  try {
+
+    await logIn(
+      $('login-email').value,
+      $('login-password').value
+    );
+
+  } catch (error) {
+
+    showMessage('Something went wrong. Please try again.');
+
+  }
+
+  btn.disabled = false;
+
+});
+
+
+// REGISTER FORM SUBMISSION
+$('register-form').addEventListener('submit', async (e) => {
+
+  e.preventDefault();
+
+  const btn = e.submitter;
+
+  const email = $('reg-email').value;
+  const password = $('reg-password').value;
+
+  const role = document.querySelector(
+    'input[name="role"]:checked'
+  ).value;
+
+  btn.disabled = true;
+
+  try {
+
+    const { ok, data } = await api('/register', {
+      method: 'POST',
+      body: { email, password, role }
+    });
+
+    if (ok) {
+
+      await logIn(email, password);
+
+    } else {
+
+      showMessage(data.error || 'Could not create the account.');
+
+    }
+
+  } catch (error) {
+
+    showMessage('Something went wrong. Please try again.');
+
+  }
+
+  btn.disabled = false;
+
+});
+
+
+// LOGOUT
+$('logout-btn').addEventListener('click', () => {
+
+  clearToken();
+  location.reload();
+
+});
+
+
+// OPEN REGISTER TAB WHEN REQUESTED
+if (
+  location.hash === '#register' ||
+  location.hash === '#register-company'
+) {
+
+  showTab('register');
+
+  if (location.hash === '#register-company') {
+
+    document.querySelector(
+      'input[name="role"][value="company"]'
+    ).checked = true;
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>

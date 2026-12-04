@@ -1,0 +1,1028 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company dashboard · Internest</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    .topbar .brand img {
+      display: block;
+      width: 180px;
+      height: 65px;
+      object-fit: contain;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .topbar .notification-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin: 0;
+      order: 0;
+    }
+
+    .topbar .notification-bell {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line, #D6E0E6);
+      border-radius: 50%;
+      background: white;
+      color: var(--cedar, #0A4F44);
+      cursor: pointer;
+      font-size: 0;
+    }
+
+    .topbar .notification-bell::before {
+      content: "🔔";
+      font-size: 19px;
+    }
+
+    .topbar .notification-panel {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      left: auto;
+      transform: none;
+      z-index: 1000;
+      width: 320px;
+      max-width: calc(100vw - 30px);
+    }
+
+    .topbar .topbar-actions .usermenu {
+      order: 0;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .company-overview-panels {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+      gap: 20px;
+      margin: 24px 0 34px;
+      align-items: stretch;
+    }
+
+    .company-overview-card {
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid var(--line, #D6E0E6);
+      border-radius: 20px;
+      background: var(--card, #FFFFFF);
+    }
+
+    .company-overview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .company-overview-head h2 {
+      margin: 0 0 6px;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 21px;
+    }
+
+    .company-overview-head p {
+      margin: 0;
+      color: var(--muted, #4A5B6B);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .company-panel-link {
+      flex-shrink: 0;
+      color: var(--cedar, #0A4F44);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .company-panel-link:hover {
+      text-decoration: underline;
+    }
+
+    .company-recent-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .company-recent-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid var(--line, #D6E0E6);
+      border-radius: 14px;
+      min-width: 0;
+    }
+
+    .company-recent-item .avatar {
+      flex-shrink: 0;
+    }
+
+    .company-recent-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .company-recent-info strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .company-recent-info small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted, #4A5B6B);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .company-recent-score {
+      flex-shrink: 0;
+      color: var(--cedar, #0A4F44);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .company-recent-status {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .company-quick-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--mist, #F2F6F8);
+    }
+
+    .company-quick-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 18px;
+      border-radius: 15px;
+      background: var(--card, #FFFFFF);
+      color: var(--cedar, #0A4F44);
+      font-size: 25px;
+      font-weight: 600;
+    }
+
+    .company-quick-card h2 {
+      margin: 0 0 9px;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 23px;
+    }
+
+    .company-quick-card p {
+      margin: 0;
+      color: var(--muted, #4A5B6B);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .company-quick-card .btn {
+      width: fit-content;
+      text-decoration: none;
+    }
+
+    .company-recent-empty {
+      padding: 22px 16px;
+      border: 1px dashed var(--line, #D6E0E6);
+      border-radius: 14px;
+      color: var(--muted, #4A5B6B);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .company-recent-empty strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink, #12263A);
+      font-size: 14px;
+    }
+
+    .main[data-page="applicants"] .company-overview-panels,
+    .main[data-page="internships"] .company-overview-panels,
+    .main[data-page="profile"] .company-overview-panels {
+      display: none;
+    }
+
+    .company-password-section {
+      margin-top: 28px;
+      padding: 0;
+      border: 1px solid var(--line, #D6E0E6);
+      border-radius: 18px;
+      background: var(--mist, #F2F6F8);
+      overflow: hidden;
+    }
+
+    .company-password-section summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 22px 26px;
+      cursor: pointer;
+      list-style: none;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .company-password-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .company-password-section summary::after {
+      content: "+";
+      flex-shrink: 0;
+      color: var(--cedar, #0A4F44);
+      font-family: "Figtree", sans-serif;
+      font-size: 26px;
+      font-weight: 500;
+      transition: transform 0.2s ease;
+    }
+
+    .company-password-section[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    .company-password-section summary:hover {
+      opacity: 0.8;
+    }
+
+    .company-password-content {
+      padding: 0 26px 26px;
+    }
+
+    .company-password-content > p:first-child {
+      margin: 0 0 18px;
+      color: var(--muted, #4A5B6B);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .company-password-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .company-password-form .password-field {
+      min-width: 0;
+    }
+
+    .company-password-form label {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .company-password-form input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .company-password-form .password-submit {
+      grid-column: 1 / -1;
+    }
+
+    #company-password-message {
+      margin: 14px 0 0;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* Company description field */
+    .company-description-field {
+      grid-column: 1 / -1;
+    }
+
+    .company-description-field textarea {
+      width: 100%;
+      min-height: 120px;
+      box-sizing: border-box;
+      resize: vertical;
+      font: inherit;
+      line-height: 1.6;
+    }
+
+    .company-description-field .hint {
+      margin-top: 7px;
+    }
+
+    @media (max-width: 850px) {
+      .company-overview-panels {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .company-password-form {
+        grid-template-columns: 1fr;
+      }
+
+      .company-password-form .password-submit {
+        grid-column: auto;
+      }
+
+      .company-password-section summary {
+        padding: 18px;
+      }
+
+      .company-password-content {
+        padding: 0 18px 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .company-overview-card {
+        padding: 18px;
+      }
+
+      .company-overview-head {
+        flex-direction: column;
+      }
+
+      .company-recent-item {
+        flex-wrap: wrap;
+      }
+
+      .topbar .topbar-actions {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="shell">
+
+  <aside class="side" id="dashboard-sidebar">
+
+    <a class="cta" href="#internships" data-open-internship-form>
+      Post an internship
+      <i aria-hidden="true">+</i>
+    </a>
+
+    <nav class="nav" aria-label="Company dashboard">
+
+      <a href="#overview" class="active">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Dashboard
+      </a>
+
+      <a href="#applicants">
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="8" r="3.5"/>
+          <path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .5 3.4 2 4 5"/>
+        </svg>
+        Applicants
+        <span class="tag" id="nav-pending-count" hidden>0</span>
+      </a>
+
+      <a href="#internships">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="7" width="18" height="13" rx="2"/>
+          <path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+        </svg>
+        Internships
+      </a>
+
+      <a href="#company-profile">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M8 8h2M8 12h2M8 16h2M3 21h18"/>
+        </svg>
+        Company profile
+      </a>
+
+    </nav>
+
+    <div class="side-card">
+      <strong>Clear skills, better matches</strong>
+      <span>
+        Students are matched on the required skills you list.
+        Be specific.
+      </span>
+      <a class="btn sm" href="#internships" data-open-internship-form>
+        Post an internship
+      </a>
+    </div>
+
+  </aside>
+
+  <div class="content">
+
+    <header class="topbar">
+
+      <button
+        class="menu-toggle"
+        id="sidebar-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="dashboard-sidebar"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <a class="brand" href="company.html">
+        <img src="assets/internest-logo.png" alt="Internest">
+      </a>
+
+      <details class="usermenu">
+
+        <summary>
+          <span class="avatar company-welcome-mark">IN</span>
+          <span id="side-company-name">Company</span>
+
+          <svg viewBox="0 0 24 24">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </summary>
+
+        <div class="menu">
+          <div class="menu-head">
+            <small id="side-company-status">Checking status…</small>
+          </div>
+
+          <a href="#company-profile">Company profile</a>
+
+          <button id="logout-btn" class="out" type="button">
+            Log out
+          </button>
+        </div>
+
+      </details>
+
+    </header>
+
+    <main class="main">
+
+      <section class="hero" id="overview">
+
+        <div class="hero-copy">
+          <p class="eyebrow">Company dashboard</p>
+
+          <h1 id="company-welcome-title">
+            Find your next intern.
+          </h1>
+
+          <p class="lead">
+            Review applicants, manage your listings and keep
+            your company profile current.
+          </p>
+
+          <div class="hero-actions">
+            <span id="company-status-chip" class="badge" hidden></span>
+
+            <a class="btn" href="#applicants">
+              Review applicants ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="pass">
+
+            <div class="pass-top">
+              <span>INTER<b>NEST</b></span>
+              <em>01 / 03</em>
+            </div>
+
+            <div class="avatar company-welcome-mark">IN</div>
+
+            <p class="pass-label">YOUR NEXT HIRE</p>
+
+            <div class="pass-steps">
+              <span class="on">01 Post</span>
+              <span>02 Review</span>
+              <span>03 Hire</span>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <p
+        id="company-review-message"
+        class="notice"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+      <div class="stats" aria-label="Overview">
+
+        <div class="stat">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="7" width="18" height="13" rx="2"/>
+              <path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-open">0</strong>
+            <small>Open internships</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <circle cx="9" cy="8" r="3.5"/>
+              <path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-applicants">0</strong>
+            <small>Total applicants</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-pending">0</strong>
+            <small>Awaiting your decision</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 12l4 4 10-10"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-confirmed">0</strong>
+            <small>Confirmed interns</small>
+          </div>
+        </div>
+
+      </div>
+
+      <section class="company-overview-panels" aria-label="Dashboard updates">
+
+        <article class="company-overview-card">
+
+          <div class="company-overview-head">
+            <div>
+              <h2>Recent applications</h2>
+              <p>See which students have applied to your internships.</p>
+            </div>
+
+            <a class="company-panel-link" href="#applicants">
+              View all →
+            </a>
+          </div>
+
+          <div
+            id="company-recent-applications"
+            class="company-recent-list"
+            aria-live="polite"
+          >
+            <div class="company-recent-empty">
+              Loading applications…
+            </div>
+          </div>
+
+        </article>
+
+        <article class="company-overview-card company-quick-card">
+
+          <div>
+            <div class="company-quick-icon" aria-hidden="true">+</div>
+
+            <h2>Looking for your next intern?</h2>
+
+            <p>
+              Create a new internship listing, add the skills you need
+              and let Internest help you find suitable students.
+            </p>
+          </div>
+
+          <a
+            class="btn"
+            href="#internships"
+            data-open-internship-form
+          >
+            Post a new internship →
+          </a>
+
+        </article>
+
+      </section>
+
+      <section class="sec" id="applicants">
+
+        <div class="sec-head">
+          <div>
+            <h2>Applicants</h2>
+            <p>
+              Ranked by match score. Accept or reject to move
+              them forward.
+            </p>
+          </div>
+
+          <div class="tabs" role="group" aria-label="Filter applicants">
+            <button type="button" data-filter="pending" aria-pressed="true">
+              Needs decision
+            </button>
+
+            <button type="button" data-filter="all" aria-pressed="false">
+              All
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="applicant-list"
+          class="stack"
+          aria-live="polite"
+        ></div>
+
+      </section>
+
+      <section class="sec" id="internships">
+
+        <div class="sec-head">
+          <div>
+            <h2>Internships</h2>
+            <p>
+              Post a new opening or edit an existing one.
+            </p>
+          </div>
+        </div>
+
+        <div class="split">
+
+          <div
+            id="internship-list"
+            class="stack"
+            aria-live="polite"
+          ></div>
+
+          <form id="internship-form" class="card form">
+
+            <h3 class="full" id="internship-form-title">
+              Post an internship
+            </h3>
+
+            <input id="internship-id" type="hidden">
+
+            <div class="full">
+              <label for="internship-title">Internship title</label>
+              <input
+                id="internship-title"
+                name="title"
+                type="text"
+                placeholder="e.g. Backend Developer Intern"
+                required
+              >
+            </div>
+
+            <div>
+              <label for="internship-city">City</label>
+              <select id="internship-city" name="city" required>
+                <option value="">Choose a city</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="internship-area">Area</label>
+              <select id="internship-area" name="area" required>
+                <option value="">Choose an area</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="internship-duration">Duration (months)</label>
+              <input
+                id="internship-duration"
+                name="duration_months"
+                type="number"
+                min="1"
+                required
+              >
+            </div>
+
+            <div>
+              <label for="internship-work-mode">Work mode</label>
+              <select
+                id="internship-work-mode"
+                name="work_mode"
+                required
+              >
+                <option value="">Choose…</option>
+                <option value="On-site">On-site</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Remote">Remote</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <label for="internship-skills">Required skills</label>
+              <input
+                id="internship-skills"
+                name="required_skills"
+                type="text"
+                placeholder="Python, SQL, Git"
+                required
+              >
+              <p class="hint">
+                Separate skills with commas. Students are matched
+                on these.
+              </p>
+            </div>
+
+            <div class="full actions">
+              <button
+                id="save-internship-btn"
+                class="btn"
+                type="submit"
+              >
+                Post internship
+              </button>
+
+              <button
+                id="cancel-edit-btn"
+                class="btn ghost"
+                type="button"
+                hidden
+              >
+                Cancel edit
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+
+      </section>
+
+      <section class="sec" id="company-profile">
+
+        <div class="sec-head">
+          <div>
+            <h2>Company profile</h2>
+            <p>
+              Students can view your company description when browsing
+              your internships.
+            </p>
+          </div>
+        </div>
+
+        <form
+          id="company-profile-form"
+          class="card form inline-form"
+        >
+
+          <div>
+            <label for="company-name">Company name</label>
+            <input
+              id="company-name"
+              name="company_name"
+              type="text"
+              required
+            >
+          </div>
+
+          <div>
+            <label for="company-city">City</label>
+            <select id="company-city" name="city" required>
+              <option value="">Choose a city</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="company-area">Area</label>
+            <select id="company-area" name="area" required>
+              <option value="">Choose an area</option>
+            </select>
+          </div>
+
+          <div class="company-description-field">
+            <label for="company-description">
+              About the company
+            </label>
+
+            <textarea
+              id="company-description"
+              name="description"
+              maxlength="1000"
+              placeholder="Briefly explain what your company does, its industry, and the services or products it offers..."
+            ></textarea>
+
+            <p class="hint">
+              This description is optional and will be shown to students
+              when they click your company name.
+            </p>
+          </div>
+
+          <button type="submit" class="btn">
+            Save
+          </button>
+
+        </form>
+
+        <details class="company-password-section">
+
+          <summary>
+            Change password
+          </summary>
+
+          <div class="company-password-content">
+
+            <p>
+              Update your password to keep your company account secure.
+            </p>
+
+            <form id="company-password-form" class="company-password-form">
+
+              <div class="password-field">
+                <label for="company-current-password">
+                  Current password
+                </label>
+
+                <input
+                  id="company-current-password"
+                  name="current_password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                >
+              </div>
+
+              <div class="password-field">
+                <label for="company-new-password">
+                  New password
+                </label>
+
+                <input
+                  id="company-new-password"
+                  name="new_password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                >
+              </div>
+
+              <div class="password-field">
+                <label for="company-confirm-password">
+                  Confirm new password
+                </label>
+
+                <input
+                  id="company-confirm-password"
+                  name="confirm_password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                >
+              </div>
+
+              <div class="password-submit">
+                <button type="submit" class="btn">
+                  Update password
+                </button>
+              </div>
+
+            </form>
+
+            <p
+              id="company-password-message"
+              role="status"
+              aria-live="polite"
+            ></p>
+
+          </div>
+
+        </details>
+
+      </section>
+
+    </main>
+
+  </div>
+
+</div>
+
+<p
+  id="app-message"
+  class="toast"
+  role="status"
+  aria-live="polite"
+></p>
+
+<script>
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll(".usermenu[open]").forEach(function (d) {
+      if (!d.contains(e.target)) {
+        d.removeAttribute("open");
+      }
+    });
+  });
+
+  const shell = document.querySelector(".shell");
+  const menuButton = document.getElementById("sidebar-toggle");
+  const sidebar = document.getElementById("dashboard-sidebar");
+
+  function closeSidebar() {
+    shell.classList.remove("sidebar-open");
+
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open navigation menu");
+  }
+
+  function toggleSidebar() {
+    const isOpen = shell.classList.toggle("sidebar-open");
+
+    menuButton.setAttribute("aria-expanded", isOpen);
+    menuButton.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation menu" : "Open navigation menu"
+    );
+  }
+
+  menuButton.addEventListener("click", toggleSidebar);
+
+  document.addEventListener("click", function (event) {
+    if (!shell.classList.contains("sidebar-open")) {
+      return;
+    }
+
+    if (
+      !sidebar.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
+      closeSidebar();
+    }
+  });
+
+  document.querySelectorAll(".side a").forEach(function (link) {
+    link.addEventListener("click", closeSidebar);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeSidebar();
+    }
+  });
+</script>
+
+<script src="api.js"></script>
+<script src="places.js"></script>
+<script src="company.js"></script>
+<script src="notifications.js?v=3"></script>
+
+</body>
+</html>
