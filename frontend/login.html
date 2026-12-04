@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,7 +53,6 @@
           </button>
         </div>
 
-        <!-- LOGIN FORM -->
         <form id="login-form">
 
           <label class="field">
@@ -86,8 +84,6 @@
           <button class="btn" type="submit">Log in</button>
 
         </form>
-
-        <!-- REGISTER FORM -->
         <form id="register-form" hidden>
 
           <fieldset class="role-choice">
@@ -133,8 +129,6 @@
           <button class="btn" type="submit">Create account</button>
 
         </form>
-
-        <!-- FORGOT PASSWORD FORM -->
         <form id="forgot-form" hidden>
 
           <div style="margin-bottom: 22px;">
@@ -163,8 +157,6 @@
         </form>
 
       </div>
-
-      <!-- SUCCESS MESSAGE -->
       <div id="done" hidden>
         <h2>You're logged in</h2>
         <p>Signed in as a <strong id="done-role"></strong>. Your dashboard is ready.</p>
@@ -184,8 +176,6 @@
 
 const $ = (id) => document.getElementById(id);
 
-
-// SHOW MESSAGES
 function showMessage(text, kind) {
   const box = $('message');
   box.hidden = !text;
@@ -193,8 +183,6 @@ function showMessage(text, kind) {
   box.textContent = text || '';
 }
 
-
-// SWITCH BETWEEN LOGIN, REGISTER AND FORGOT PASSWORD
 function showTab(name) {
 
   const isLogin = name === 'login';
@@ -220,9 +208,6 @@ function showTab(name) {
   showMessage('');
 
 }
-
-
-// SHOW OR HIDE PASSWORD
 document.querySelectorAll('.toggle-password').forEach(button => {
 
   button.addEventListener('click', () => {
@@ -240,9 +225,6 @@ document.querySelectorAll('.toggle-password').forEach(button => {
   });
 
 });
-
-
-// LOGIN FUNCTION
 async function logIn(email, password) {
 
   const { ok, data } = await api('/login', {
@@ -274,14 +256,10 @@ async function logIn(email, password) {
 
 }
 
-
-// TAB BUTTONS
 $('tab-login').addEventListener('click', () => showTab('login'));
 
 $('tab-register').addEventListener('click', () => showTab('register'));
 
-
-// FORGOT PASSWORD LINK
 $('forgot-link').addEventListener('click', () => {
 
   $('forgot-email').value = $('login-email').value;
@@ -289,17 +267,12 @@ $('forgot-link').addEventListener('click', () => {
   showTab('forgot');
 
 });
-
-
-// BACK TO LOGIN
 $('back-to-login').addEventListener('click', () => {
 
   showTab('login');
 
 });
 
-
-// FORGOT PASSWORD FORM SUBMISSION
 $('forgot-form').addEventListener('submit', async (e) => {
 
   e.preventDefault();
@@ -343,8 +316,6 @@ $('forgot-form').addEventListener('submit', async (e) => {
 
 });
 
-
-// LOGIN FORM SUBMISSION
 $('login-form').addEventListener('submit', async (e) => {
 
   e.preventDefault();
@@ -368,9 +339,6 @@ $('login-form').addEventListener('submit', async (e) => {
   btn.disabled = false;
 
 });
-
-
-// REGISTER FORM SUBMISSION
 $('register-form').addEventListener('submit', async (e) => {
 
   e.preventDefault();
@@ -421,9 +389,6 @@ $('logout-btn').addEventListener('click', () => {
   location.reload();
 
 });
-
-
-// OPEN REGISTER TAB WHEN REQUESTED
 if (
   location.hash === '#register' ||
   location.hash === '#register-company'

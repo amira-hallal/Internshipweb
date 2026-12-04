@@ -5,7 +5,7 @@ from flask_cors import CORS
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
-from sqlalchemy import text
+from sqlalchemy import text, inspect
 from models import db, User, StudentProfile, CompanyProfile, Internship, CV, Match, Notification
 from dotenv import load_dotenv
 from email.mime.text import MIMEText
@@ -16,29 +16,61 @@ import smtplib
 import PyPDF2
 import docx
 
+load_dotenv()
+
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///internship.db'
+
+DATABASE_URL = os.getenv('DATABASE_URL')
+
+if DATABASE_URL and DATABASE_URL.startswith('postgres://'):
+    DATABASE_URL = DATABASE_URL.replace(
+        'postgres://',
+        'postgresql://',
+        1
+    )
+
+app.config['SQLALCHEMY_DATABASE_URI'] = (
+    DATABASE_URL or 'sqlite:///internship.db'
+)
 
 db.init_app(app)
+
 CORS(app)
 
-UPLOAD_FOLDER = 'uploads'
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+UPLOAD_FOLDER = os.getenv(
+    'UPLOAD_FOLDER',
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+)
 
-load_dotenv()
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 DEPT_EMAIL = os.getenv('DEPT_EMAIL')
 DEPT_EMAIL_PASSWORD = os.getenv('DEPT_EMAIL_PASSWORD')
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'change-this-for-demo')
+SECRET_KEY = os.getenv(
+    'SECRET_KEY',
+    'change-this-for-local-development'
+)
+
 serializer = URLSafeTimedSerializer(SECRET_KEY)
 
-BASE_URL = 'http://127.0.0.1:5000'
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://127.0.0.1:5500')
+
+BASE_URL = os.getenv(
+    'BACKEND_URL',
+    'http://127.0.0.1:5000'
+)
+
+FRONTEND_URL = os.getenv(
+    'FRONTEND_URL',
+    'http://127.0.0.1:5500'
+)
+
 
 TOKEN_MAX_AGE = 60 * 60 * 24 * 7
 RESET_TOKEN_MAX_AGE = 60 * 30
+
 
 COMMON_SKILLS = [
     "Python", "Java", "JavaScript", "SQL", "Excel", "PowerPoint",
@@ -49,7 +81,6 @@ COMMON_SKILLS = [
     "Graphic Design", "Video Editing", "React", "Flask", "Django",
     "Networking", "Teamwork"
 ]
-
 
 def make_token(user):
     return serializer.dumps(
@@ -70,18 +101,23 @@ def optional_user():
             salt='login',
             max_age=TOKEN_MAX_AGE
         )
+
     except (BadSignature, SignatureExpired):
         return None
 
 
 def auth_required(role=None):
     def decorator(f):
+
         @wraps(f)
         def wrapper(*args, **kwargs):
+
             header = request.headers.get('Authorization', '')
 
             if not header.startswith('Bearer '):
-                return jsonify({'error': 'Please log in'}), 401
+                return jsonify({
+                    'error': 'Please log in'
+                }), 401
 
             try:
                 data = serializer.loads(
@@ -89,12 +125,16 @@ def auth_required(role=None):
                     salt='login',
                     max_age=TOKEN_MAX_AGE
                 )
+
             except SignatureExpired:
                 return jsonify({
                     'error': 'Session expired, please log in again'
                 }), 401
+
             except BadSignature:
-                return jsonify({'error': 'Invalid session'}), 401
+                return jsonify({
+                    'error': 'Invalid session'
+                }), 401
 
             if role and data['role'] != role:
                 return jsonify({
@@ -107,8 +147,8 @@ def auth_required(role=None):
             return f(*args, **kwargs)
 
         return wrapper
-    return decorator
 
+    return decorator
 
 def extract_text_from_pdf(filepath):
     extracted_text = ""
@@ -124,7 +164,10 @@ def extract_text_from_pdf(filepath):
 
 def extract_text_from_docx(filepath):
     document = docx.Document(filepath)
-    return "\n".join([para.text for para in document.paragraphs])
+
+    return "\n".join([
+        para.text for para in document.paragraphs
+    ])
 
 
 def extract_skills(text):
@@ -153,8 +196,12 @@ def looks_like_cv(text):
     ]
 
     other_section_groups = [
-        ["skills", "technical skills"], ["projects"], ["certifications"],
-        ["languages"], ["internships"], ["coursework"]
+        ["skills", "technical skills"],
+        ["projects"],
+        ["certifications"],
+        ["languages"],
+        ["internships"],
+        ["coursework"]
     ]
 
     main_section_count = sum(
@@ -171,6 +218,7 @@ def looks_like_cv(text):
 
 
 def calculate_match(student, cv, internship):
+
     required = [
         s.strip().lower()
         for s in (internship.required_skills or '').split(',')
@@ -183,7 +231,9 @@ def calculate_match(student, cv, internship):
         if s.strip()
     ]
 
-    matched = [s for s in required if s in owned]
+    matched = [
+        s for s in required if s in owned
+    ]
 
     skills_score = (
         len(matched) / len(required) * 100
@@ -193,10 +243,17 @@ def calculate_match(student, cv, internship):
         student.city and student.city == internship.city
     ) else 0
 
-    total = round(0.8 * skills_score + 0.2 * location_score, 2)
+    total = round(
+        0.8 * skills_score + 0.2 * location_score,
+        2
+    )
 
-    return total, round(skills_score, 2), location_score, matched
-
+    return (
+        total,
+        round(skills_score, 2),
+        location_score,
+        matched
+    )
 
 def skill_set(text):
     return {
@@ -220,8 +277,8 @@ def internship_summary(i, reason=None):
         'reason': reason
     }
 
-
 def send_email(msg):
+
     if not DEPT_EMAIL or not DEPT_EMAIL_PASSWORD:
         print("Email settings are missing in the .env file.")
         return False
@@ -232,7 +289,12 @@ def send_email(msg):
             465,
             timeout=20
         ) as server:
-            server.login(DEPT_EMAIL, DEPT_EMAIL_PASSWORD)
+
+            server.login(
+                DEPT_EMAIL,
+                DEPT_EMAIL_PASSWORD
+            )
+
             server.send_message(msg)
 
         return True
@@ -246,8 +308,14 @@ def send_email(msg):
             587,
             timeout=20
         ) as server:
+
             server.starttls()
-            server.login(DEPT_EMAIL, DEPT_EMAIL_PASSWORD)
+
+            server.login(
+                DEPT_EMAIL,
+                DEPT_EMAIL_PASSWORD
+            )
+
             server.send_message(msg)
 
         return True
@@ -259,6 +327,7 @@ def send_email(msg):
 
 
 def send_password_reset_email(user, reset_link):
+
     body = (
         f"Hello,\n\n"
         f"We received a request to reset the password for your Internest account.\n\n"
@@ -270,6 +339,7 @@ def send_password_reset_email(user, reset_link):
     )
 
     msg = MIMEText(body)
+
     msg['Subject'] = 'Reset your Internest password'
     msg['From'] = DEPT_EMAIL
     msg['To'] = user.email
@@ -278,6 +348,7 @@ def send_password_reset_email(user, reset_link):
 
 
 def notify_department(company, internship, student):
+
     approve_token = serializer.dumps(
         company.company_id,
         salt='vet-approve'
@@ -301,6 +372,7 @@ def notify_department(company, internship, student):
     )
 
     msg = MIMEText(body)
+
     msg['Subject'] = f"Vetting Required: {company.company_name}"
     msg['From'] = DEPT_EMAIL
     msg['To'] = DEPT_EMAIL
@@ -310,22 +382,30 @@ def notify_department(company, internship, student):
     else:
         print("Email failed on both ports.")
 
-
 def generate_matches(student_id):
+
     student = StudentProfile.query.get(student_id)
-    cv = CV.query.filter_by(student_id=student_id).first()
+
+    cv = CV.query.filter_by(
+        student_id=student_id
+    ).first()
 
     if not student or not cv:
         return []
 
     results = []
 
-    for internship in Internship.query.filter_by(status='open').all():
+    for internship in Internship.query.filter_by(
+        status='open'
+    ).all():
+
         if internship.company.is_blacklisted:
             continue
 
         total, skills_score, location_score, matched = calculate_match(
-            student, cv, internship
+            student,
+            cv,
+            internship
         )
 
         if skills_score == 0:
@@ -338,6 +418,7 @@ def generate_matches(student_id):
 
         if match:
             match.match_score = total
+
         else:
             match = Match(
                 student_id=student_id,
@@ -362,6 +443,7 @@ def generate_matches(student_id):
 
 
 def overall_status(match):
+
     company = match.internship.company
 
     if match.status == 'recommended':
@@ -374,16 +456,22 @@ def overall_status(match):
         return 'rejected_by_university'
 
     if match.status == 'accepted_by_company':
+
         return (
             'internship_confirmed'
             if company.is_vetted
             else 'accepted_waiting_university'
         )
 
-    return 'applied' if company.is_vetted else 'applied_waiting_university'
+    return (
+        'applied'
+        if company.is_vetted
+        else 'applied_waiting_university'
+    )
 
 
 def apply_vetting_decision(company_id, approve):
+
     company = CompanyProfile.query.get(company_id)
 
     if not company:
@@ -396,19 +484,23 @@ def apply_vetting_decision(company_id, approve):
 
     affected = Match.query.join(Internship).filter(
         Internship.company_id == company_id,
-        Match.status.in_(['applied', 'accepted_by_company'])
+        Match.status.in_([
+            'applied',
+            'accepted_by_company'
+        ])
     ).count()
 
     return company, affected
 
-
 @app.route('/')
 def home():
-    return jsonify({'message': 'Backend is running'})
-
+    return jsonify({
+        'message': 'Backend is running'
+    })
 
 @app.route('/register', methods=['POST'])
 def register():
+
     data = request.get_json()
 
     email = data.get('email')
@@ -425,10 +517,14 @@ def register():
             'error': 'Role must be student or company'
         }), 400
 
-    existing_user = User.query.filter_by(email=email).first()
+    existing_user = User.query.filter_by(
+        email=email
+    ).first()
 
     if existing_user:
-        return jsonify({'error': 'Email already registered'}), 400
+        return jsonify({
+            'error': 'Email already registered'
+        }), 400
 
     new_user = User(
         email=email,
@@ -446,15 +542,23 @@ def register():
 
 @app.route('/login', methods=['POST'])
 def login():
+
     data = request.get_json()
 
     email = data.get('email')
     password = data.get('password')
 
-    user = User.query.filter_by(email=email).first()
+    user = User.query.filter_by(
+        email=email
+    ).first()
 
-    if not user or not check_password_hash(user.password, password):
-        return jsonify({'error': 'Invalid email or password'}), 401
+    if not user or not check_password_hash(
+        user.password,
+        password
+    ):
+        return jsonify({
+            'error': 'Invalid email or password'
+        }), 401
 
     return jsonify({
         'message': 'Login successful',
@@ -463,10 +567,10 @@ def login():
         'token': make_token(user)
     }), 200
 
-
 @app.route('/change-password', methods=['POST'])
 @auth_required()
 def change_password():
+
     data = request.get_json(silent=True) or {}
 
     current_password = data.get('current_password', '')
@@ -485,28 +589,37 @@ def change_password():
     user = User.query.get(g.user_id)
 
     if not user:
-        return jsonify({'error': 'User not found.'}), 404
+        return jsonify({
+            'error': 'User not found.'
+        }), 404
 
-    if not check_password_hash(user.password, current_password):
+    if not check_password_hash(
+        user.password,
+        current_password
+    ):
         return jsonify({
             'error': 'Your current password is incorrect.'
         }), 400
 
-    if check_password_hash(user.password, new_password):
+    if check_password_hash(
+        user.password,
+        new_password
+    ):
         return jsonify({
             'error': 'Your new password must be different from your current password.'
         }), 400
 
     user.password = generate_password_hash(new_password)
+
     db.session.commit()
 
     return jsonify({
         'message': 'Password changed successfully.'
     }), 200
 
-
 @app.route('/forgot-password', methods=['POST'])
 def forgot_password():
+
     data = request.get_json(silent=True) or {}
 
     email = (data.get('email') or '').strip().lower()
@@ -545,9 +658,9 @@ def forgot_password():
 
     return jsonify(generic_response), 200
 
-
 @app.route('/reset-password', methods=['POST'])
 def reset_password():
+
     data = request.get_json(silent=True) or {}
 
     token = data.get('token', '')
@@ -580,36 +693,46 @@ def reset_password():
             'error': 'This reset link is invalid. Please request a new one.'
         }), 400
 
-    user = User.query.get(token_data.get('user_id'))
+    user = User.query.get(
+        token_data.get('user_id')
+    )
 
     if not user:
-        return jsonify({'error': 'Account not found.'}), 404
+        return jsonify({
+            'error': 'Account not found.'
+        }), 404
 
     if user.password != token_data.get('password'):
         return jsonify({
             'error': 'This reset link has already been used or is no longer valid.'
         }), 400
 
-    if check_password_hash(user.password, new_password):
+    if check_password_hash(
+        user.password,
+        new_password
+    ):
         return jsonify({
             'error': 'Please choose a password different from your old password.'
         }), 400
 
     user.password = generate_password_hash(new_password)
+
     db.session.commit()
 
     return jsonify({
         'message': 'Your password has been reset successfully. You can now log in.'
     }), 200
 
-
 @app.route('/me', methods=['GET'])
 @auth_required()
 def me():
+
     user = User.query.get(g.user_id)
 
     if not user:
-        return jsonify({'error': 'User not found'}), 404
+        return jsonify({
+            'error': 'User not found'
+        }), 404
 
     info = {
         'user_id': user.user_id,
@@ -619,6 +742,7 @@ def me():
     }
 
     if user.role == 'student':
+
         p = StudentProfile.query.get(user.user_id)
 
         if p:
@@ -632,6 +756,7 @@ def me():
             }
 
     else:
+
         p = CompanyProfile.query.get(user.user_id)
 
         if p:
@@ -646,10 +771,10 @@ def me():
 
     return jsonify(info), 200
 
-
 @app.route('/notifications', methods=['GET'])
 @auth_required()
 def get_notifications():
+
     notifications = Notification.query.filter_by(
         user_id=g.user_id
     ).order_by(
@@ -679,6 +804,7 @@ def get_notifications():
 @app.route('/notifications/<int:notification_id>/read', methods=['PUT'])
 @auth_required()
 def mark_notification_read(notification_id):
+
     notification = Notification.query.filter_by(
         notification_id=notification_id,
         user_id=g.user_id
@@ -690,6 +816,7 @@ def mark_notification_read(notification_id):
         }), 404
 
     notification.is_read = True
+
     db.session.commit()
 
     return jsonify({
@@ -700,6 +827,7 @@ def mark_notification_read(notification_id):
 @app.route('/notifications/read-all', methods=['PUT'])
 @auth_required()
 def mark_all_notifications_read():
+
     Notification.query.filter_by(
         user_id=g.user_id,
         is_read=False
@@ -716,11 +844,15 @@ def mark_all_notifications_read():
 @app.route('/student-profile', methods=['POST'])
 @auth_required('student')
 def create_student_profile():
+
     data = request.get_json()
+
     student_id = g.user_id
 
     if StudentProfile.query.get(student_id):
-        return jsonify({'error': 'Profile already exists'}), 400
+        return jsonify({
+            'error': 'Profile already exists'
+        }), 400
 
     new_profile = StudentProfile(
         student_id=student_id,
@@ -741,6 +873,7 @@ def create_student_profile():
 @app.route('/edit-profile', methods=['PUT'])
 @auth_required('student')
 def edit_student_profile():
+
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict) or not data:
@@ -751,9 +884,16 @@ def edit_student_profile():
     profile = StudentProfile.query.get(g.user_id)
 
     if not profile:
-        return jsonify({'error': 'Create your profile first'}), 404
+        return jsonify({
+            'error': 'Create your profile first'
+        }), 404
 
-    fields = ('fullName', 'city', 'area', 'major')
+    fields = (
+        'fullName',
+        'city',
+        'area',
+        'major'
+    )
 
     for field in fields:
         if field in data:
@@ -773,15 +913,18 @@ def edit_student_profile():
         'message': 'Student profile updated successfully'
     }), 200
 
-
 @app.route('/company-profile', methods=['POST'])
 @auth_required('company')
 def create_company_profile():
+
     data = request.get_json(silent=True) or {}
+
     company_id = g.user_id
 
     if CompanyProfile.query.get(company_id):
-        return jsonify({'error': 'Profile already exists'}), 400
+        return jsonify({
+            'error': 'Profile already exists'
+        }), 400
 
     new_profile = CompanyProfile(
         company_id=company_id,
@@ -802,6 +945,7 @@ def create_company_profile():
 @app.route('/company-profile', methods=['PUT'])
 @auth_required('company')
 def edit_company_profile():
+
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict) or not data:
@@ -816,7 +960,12 @@ def edit_company_profile():
             'error': 'Create your company profile first'
         }), 404
 
-    fields = ('company_name', 'description', 'city', 'area')
+    fields = (
+        'company_name',
+        'description',
+        'city',
+        'area'
+    )
 
     for field in fields:
         if field in data:
@@ -833,13 +982,15 @@ def edit_company_profile():
         'message': 'Company profile updated successfully'
     }), 200
 
-
 @app.route('/my-internships', methods=['GET'])
 @auth_required('company')
 def my_internships():
+
     internships = Internship.query.filter_by(
         company_id=g.user_id
-    ).order_by(Internship.internship_id.desc()).all()
+    ).order_by(
+        Internship.internship_id.desc()
+    ).all()
 
     return jsonify([{
         'internship_id': internship.internship_id,
@@ -856,6 +1007,7 @@ def my_internships():
 @app.route('/internship', methods=['POST'])
 @auth_required('company')
 def create_internship():
+
     data = request.get_json()
 
     company = CompanyProfile.query.get(g.user_id)
@@ -893,26 +1045,46 @@ def create_internship():
 @app.route('/internship/<int:internship_id>', methods=['PUT'])
 @auth_required('company')
 def edit_internship(internship_id):
+
     data = request.get_json()
 
     internship = Internship.query.get(internship_id)
 
     if not internship:
-        return jsonify({'error': 'Internship not found'}), 404
+        return jsonify({
+            'error': 'Internship not found'
+        }), 404
 
     if internship.company_id != g.user_id:
         return jsonify({
             'error': 'This is not your internship'
         }), 403
 
-    internship.title = data.get('title', internship.title)
-    internship.city = data.get('city', internship.city)
-    internship.area = data.get('area', internship.area)
+    internship.title = data.get(
+        'title',
+        internship.title
+    )
+
+    internship.city = data.get(
+        'city',
+        internship.city
+    )
+
+    internship.area = data.get(
+        'area',
+        internship.area
+    )
+
     internship.duration_months = data.get(
         'duration_months',
         internship.duration_months
     )
-    internship.work_mode = data.get('work_mode', internship.work_mode)
+
+    internship.work_mode = data.get(
+        'work_mode',
+        internship.work_mode
+    )
+
     internship.required_skills = data.get(
         'required_skills',
         internship.required_skills
@@ -928,10 +1100,13 @@ def edit_internship(internship_id):
 @app.route('/internship/<int:internship_id>/close', methods=['PUT'])
 @auth_required('company')
 def close_internship(internship_id):
+
     internship = Internship.query.get(internship_id)
 
     if not internship:
-        return jsonify({'error': 'Internship not found'}), 404
+        return jsonify({
+            'error': 'Internship not found'
+        }), 404
 
     if internship.company_id != g.user_id:
         return jsonify({
@@ -939,21 +1114,25 @@ def close_internship(internship_id):
         }), 403
 
     internship.status = 'closed'
+
     db.session.commit()
 
     return jsonify({
         'message': 'Internship closed successfully'
     }), 200
 
-
 @app.route('/upload-cv', methods=['POST'])
 @auth_required('student')
 def upload_cv():
+
     student_id = g.user_id
+
     file = request.files.get('cv_file')
 
     if not file:
-        return jsonify({'error': 'Missing file'}), 400
+        return jsonify({
+            'error': 'Missing file'
+        }), 400
 
     student = StudentProfile.query.get(student_id)
 
@@ -972,15 +1151,21 @@ def upload_cv():
             'error': 'Unsupported file type. Please upload PDF or DOCX.'
         }), 400
 
-    filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    filepath = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        filename
+    )
+
     file.save(filepath)
 
     if filename.lower().endswith('.pdf'):
         extracted_text = extract_text_from_pdf(filepath)
+
     else:
         extracted_text = extract_text_from_docx(filepath)
 
     if not looks_like_cv(extracted_text):
+
         os.remove(filepath)
 
         existing_cv = CV.query.filter_by(
@@ -988,6 +1173,7 @@ def upload_cv():
         ).first()
 
         if existing_cv:
+
             db.session.delete(existing_cv)
 
             Match.query.filter_by(
@@ -1008,9 +1194,12 @@ def upload_cv():
     ).first()
 
     if existing_cv:
+
         existing_cv.skills = skills
         existing_cv.experience = extracted_text[:2000]
+
     else:
+
         db.session.add(
             CV(
                 student_id=student_id,
@@ -1029,9 +1218,9 @@ def upload_cv():
         'matches_found': len(matches)
     }), 201
 
-
 @app.route('/internships', methods=['GET'])
 def browse_internships():
+
     city = request.args.get('city')
     area = request.args.get('area')
     work_mode = request.args.get('work_mode')
@@ -1039,10 +1228,13 @@ def browse_internships():
     skills = request.args.get('skills')
     company_name = request.args.get('company')
 
-    query = Internship.query.join(CompanyProfile).filter(
+    query = Internship.query.join(
+        CompanyProfile
+    ).filter(
         Internship.status == 'open',
         CompanyProfile.is_blacklisted.is_(False)
     )
+
     if city:
         query = query.filter(
             Internship.city.ilike(city.strip())
@@ -1069,11 +1261,16 @@ def browse_internships():
         )
 
     user = optional_user()
+
     student = None
     cv = None
 
     if user and user['role'] == 'student':
-        student = StudentProfile.query.get(user['user_id'])
+
+        student = StudentProfile.query.get(
+            user['user_id']
+        )
+
         cv = CV.query.filter_by(
             student_id=user['user_id']
         ).first()
@@ -1081,6 +1278,7 @@ def browse_internships():
     applied_ids = set()
 
     if student:
+
         applied_ids = {
             match.internship_id
             for match in Match.query.filter(
@@ -1090,25 +1288,36 @@ def browse_internships():
         }
 
     results = []
+
     selected_area = (area or '').strip().lower()
 
     for internship in query.all():
+
         item = internship_summary(internship)
+
         item['company_id'] = internship.company_id
 
         matched_skills = []
         score = None
 
         if student and cv:
+
             score, skills_score, location_score, matched_skills = (
-                calculate_match(student, cv, internship)
+                calculate_match(
+                    student,
+                    cv,
+                    internship
+                )
             )
 
-        internship_area = (internship.area or '').strip().lower()
+        internship_area = (
+            internship.area or ''
+        ).strip().lower()
 
         if selected_area and student and cv:
 
             if internship_area == selected_area:
+
                 if not matched_skills:
                     continue
 
@@ -1118,9 +1327,11 @@ def browse_internships():
                 item['matches_cv'] = False
 
         elif selected_area:
+
             item['matches_cv'] = False
 
         else:
+
             item['matches_cv'] = bool(matched_skills)
 
         item['match_score'] = score
@@ -1133,6 +1344,7 @@ def browse_internships():
         results.append(item)
 
     if student and cv:
+
         results.sort(
             key=lambda item: item['match_score'] or 0,
             reverse=True
@@ -1140,20 +1352,24 @@ def browse_internships():
 
     return jsonify(results), 200
 
-
 @app.route('/internships/<int:internship_id>/also-applied', methods=['GET'])
 def also_applied(internship_id):
+
     internship = Internship.query.get(internship_id)
 
     if not internship:
-        return jsonify({'error': 'Internship not found'}), 404
+        return jsonify({
+            'error': 'Internship not found'
+        }), 404
 
     company_id = internship.company_id
 
     already = set()
+
     user = optional_user()
 
     if user and user['role'] == 'student':
+
         already = {
             m.internship_id
             for m in Match.query.filter(
@@ -1173,7 +1389,10 @@ def also_applied(internship_id):
     counts = {}
 
     if applicant_ids:
-        others = Match.query.join(Internship).filter(
+
+        others = Match.query.join(
+            Internship
+        ).filter(
             Match.student_id.in_(applicant_ids),
             Match.status != 'recommended',
             Match.internship_id != internship_id,
@@ -1182,7 +1401,11 @@ def also_applied(internship_id):
         ).all()
 
         for m in others:
-            if m.internship.company.is_blacklisted or m.internship_id in already:
+
+            if (
+                m.internship.company.is_blacklisted
+                or m.internship_id in already
+            ):
                 continue
 
             counts[m.internship_id] = (
@@ -1192,6 +1415,7 @@ def also_applied(internship_id):
     results = []
 
     if counts:
+
         basis = 'also_applied'
 
         for iid, count in sorted(
@@ -1199,6 +1423,7 @@ def also_applied(internship_id):
             key=lambda x: x[1],
             reverse=True
         )[:5]:
+
             results.append(
                 internship_summary(
                     Internship.query.get(iid),
@@ -1207,8 +1432,13 @@ def also_applied(internship_id):
             )
 
     else:
+
         basis = 'similar_skills'
-        base = skill_set(internship.required_skills)
+
+        base = skill_set(
+            internship.required_skills
+        )
+
         scored = []
 
         for i in Internship.query.filter(
@@ -1216,21 +1446,32 @@ def also_applied(internship_id):
             Internship.company_id != company_id
         ).all():
 
-            if i.company.is_blacklisted or i.internship_id in already:
+            if (
+                i.company.is_blacklisted
+                or i.internship_id in already
+            ):
                 continue
 
-            other = skill_set(i.required_skills)
+            other = skill_set(
+                i.required_skills
+            )
+
             union = base | other
 
             if union and base & other:
+
                 scored.append((
                     len(base & other) / len(union),
                     i
                 ))
 
-        scored.sort(key=lambda x: x[0], reverse=True)
+        scored.sort(
+            key=lambda x: x[0],
+            reverse=True
+        )
 
         for sim, i in scored[:5]:
+
             results.append(
                 internship_summary(
                     i,
@@ -1243,20 +1484,24 @@ def also_applied(internship_id):
         'results': results
     }), 200
 
-
 @app.route('/generate-matches', methods=['POST'])
 @auth_required('student')
 def generate_matches_route():
+
     results = generate_matches(g.user_id)
+
     return jsonify(results), 200
 
 
 @app.route('/my-matches', methods=['GET'])
 @auth_required('student')
 def my_matches():
+
     matches = Match.query.filter_by(
         student_id=g.user_id
-    ).order_by(Match.match_score.desc()).all()
+    ).order_by(
+        Match.match_score.desc()
+    ).all()
 
     return jsonify([{
         'internship_id': m.internship_id,
@@ -1271,10 +1516,13 @@ def my_matches():
 @app.route('/my-applications', methods=['GET'])
 @auth_required('student')
 def my_applications():
+
     applications = Match.query.filter(
         Match.student_id == g.user_id,
         Match.status != 'recommended'
-    ).order_by(Match.match_score.desc()).all()
+    ).order_by(
+        Match.match_score.desc()
+    ).all()
 
     return jsonify([{
         'internship_id': m.internship_id,
@@ -1289,6 +1537,7 @@ def my_applications():
 @app.route('/apply', methods=['POST'])
 @auth_required('student')
 def apply_to_internship():
+
     data = request.get_json()
 
     student_id = g.user_id
@@ -1302,7 +1551,9 @@ def apply_to_internship():
     internship = Internship.query.get(internship_id)
 
     if not internship:
-        return jsonify({'error': 'Internship not found'}), 404
+        return jsonify({
+            'error': 'Internship not found'
+        }), 404
 
     company = internship.company
 
@@ -1317,6 +1568,7 @@ def apply_to_internship():
         }), 400
 
     if not match:
+
         match = Match(
             student_id=student_id,
             internship_id=internship_id,
@@ -1346,16 +1598,21 @@ def apply_to_internship():
     )
 
     db.session.add(notification)
+
     db.session.commit()
 
     if not company.is_vetted:
-        already_requested = Match.query.join(Internship).filter(
+
+        already_requested = Match.query.join(
+            Internship
+        ).filter(
             Internship.company_id == company.company_id,
             Match.status != 'recommended',
             Match.match_id != match.match_id
         ).first()
 
         if not already_requested:
+
             notify_department(
                 company,
                 internship,
@@ -1370,14 +1627,20 @@ def apply_to_internship():
 @app.route('/my-applicants', methods=['GET'])
 @auth_required('company')
 def my_applicants():
-    matches = Match.query.join(Internship).filter(
+
+    matches = Match.query.join(
+        Internship
+    ).filter(
         Internship.company_id == g.user_id,
         Match.status != 'recommended'
-    ).order_by(Match.match_score.desc()).all()
+    ).order_by(
+        Match.match_score.desc()
+    ).all()
 
     result = []
 
     for m in matches:
+
         student = m.student
         cv = student.cv
 
@@ -1400,6 +1663,7 @@ def my_applicants():
 @app.route('/company-decision', methods=['POST'])
 @auth_required('company')
 def company_decision():
+
     data = request.get_json()
 
     match_id = int(data.get('match_id'))
@@ -1408,7 +1672,9 @@ def company_decision():
     match = Match.query.get(match_id)
 
     if not match:
-        return jsonify({'error': 'Application not found'}), 404
+        return jsonify({
+            'error': 'Application not found'
+        }), 404
 
     if match.internship.company_id != g.user_id:
         return jsonify({
@@ -1435,16 +1701,21 @@ def company_decision():
     internship_title = match.internship.title
 
     if decision == 'accept':
+
         message = (
             f"Your application for {internship_title} at "
             f"{company_name} was accepted."
         )
+
         notification_type = 'application_accepted'
+
     else:
+
         message = (
             f"Your application for {internship_title} at "
             f"{company_name} was rejected."
         )
+
         notification_type = 'application_rejected'
 
     notification = Notification(
@@ -1464,13 +1735,14 @@ def company_decision():
         'status': overall_status(match)
     }), 200
 
-
 @app.route('/vet/<action>/<token>', methods=['GET'])
 def vet_from_email(action, token):
+
     if action not in ('approve', 'reject'):
         return '<h3>Invalid link.</h3>', 400
 
     try:
+
         company_id = serializer.loads(
             token,
             salt=f'vet-{action}',
@@ -1491,33 +1763,50 @@ def vet_from_email(action, token):
     if not company:
         return '<h3>Company not found.</h3>', 404
 
-    verb = 'approved' if action == 'approve' else 'rejected'
+    verb = (
+        'approved'
+        if action == 'approve'
+        else 'rejected'
+    )
 
     return (
         f'<h2>Company "{escape(company.company_name)}" {verb}.</h2>'
         f'<p>{count} application(s) affected.</p>'
     )
 
+def initialize_database():
 
-if __name__ == '__main__':
     with app.app_context():
-        db.create_all()
 
-        # Add the description column to existing databases safely.
-        with db.engine.begin() as connection:
+        db.create_all()
+        inspector = inspect(db.engine)
+
+        if inspector.has_table('company_profile'):
+
             columns = [
-                row[1]
-                for row in connection.execute(
-                    text("PRAGMA table_info(company_profile)")
-                )
+                column['name']
+                for column in inspector.get_columns('company_profile')
             ]
 
             if 'description' not in columns:
-                connection.execute(
-                    text(
-                        "ALTER TABLE company_profile "
-                        "ADD COLUMN description TEXT"
-                    )
-                )
 
-    app.run(debug=True)
+                with db.engine.begin() as connection:
+
+                    connection.execute(
+                        text(
+                            "ALTER TABLE company_profile "
+                            "ADD COLUMN description TEXT"
+                        )
+                    )
+
+                print("Added description column to company_profile.")
+
+
+initialize_database()
+if __name__ == '__main__':
+
+    app.run(
+        host='0.0.0.0',
+        port=int(os.getenv('PORT', 5000)),
+        debug=os.getenv('FLASK_DEBUG') == '1'
+    )
